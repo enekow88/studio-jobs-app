@@ -777,7 +777,19 @@ $("#lR").addEventListener("click", e => {
 const COVERAGE_GOAL = 95, COVERAGE_ALERT = 85;
 const GAP_CAUSE = { "not read directly": "We don't read this studio's site (no careers page known)",
   "source gave 0 jobs": "Its careers page gave no jobs to the reader", "source error": "Its careers page fails to load",
-  "source has jobs, not this one": "Its careers page lists other jobs, not this one" };
+  "source has jobs, not this one": "Its careers page lists other jobs, not this one",
+  "studio posts only on job boards (no jobs page on its site)": "Its site has no jobs page: it posts on job boards only" };
+// Active studios (a game since 2021) whose jobs we don't read, most games first
+function unreadList() {
+  const U = objs(D.Unread);
+  if (!U.length) return "";
+  const rows = U.slice(0, 150).map(u => `<tr><td>${esc(u.fit)}</td><td><b>${esc(u.studio)}</b><div class="small">${esc(u.why)}</div></td>
+    <td>${esc(u.n_games)} · ${esc(u.latest)}<div class="small">${esc(String(u.games || "").slice(0, 90))}</div></td>
+    <td>${safeUrl(u.website) ? `<a href="${safeUrl(u.website)}" target="_blank" rel="noopener">${esc(host(u.website))} ↗</a>` : `<span class="small">no site known</span>`}</td></tr>`).join("");
+  return `<details id="unread"><summary><h2 style="display:inline">Active studios we don't read (${U.length})</h2></summary>
+   <p class="small">Studios with a game out or announced since 2021 whose jobs we can't read yet, most games first. If you know where one lists its jobs, that address is what the reader needs.</p>
+   <table><thead><tr><th>Fit</th><th>Studio · why</th><th>Games · latest year</th><th>Site</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+}
 // Studio job pages we fail to read: the job a board shows, why we missed it, where to look by hand
 function gapList() {
   const G = objs(D.Gaps);
@@ -800,14 +812,18 @@ function renderSummary() {
   const runList = objs(D.Runs).slice().reverse();
   const cov = runList.map(covOf).find(v => v !== null) ?? null;
   const covCls = v => v === null ? "" : v >= COVERAGE_GOAL ? "cov-ok" : v >= COVERAGE_ALERT ? "cov-mid" : "cov-low";
+  const actOf = r => { const m = String(r.summary || "").match(/active read (\d+)%/); return m ? +m[1] : null; };
+  const act = runList.map(actOf).find(v => v !== null) ?? null;
+  const actBox = act === null ? "" : `<div class="kpi" id="actKpi"><b>${act}%</b><span>active studios read (a game since 2021)</span></div>`;
   const covBox = cov === null ? "" : `<div class="kpi ${covCls(cov)}" id="covKpi"><b>${cov}%</b><span>coverage · goal ${COVERAGE_GOAL}%</span></div>`;
   const covWarn = cov !== null && cov < COVERAGE_ALERT ? `<div class="cov-alert" id="covAlert">⚠ Coverage fell to ${cov}% (below ${COVERAGE_ALERT}%): some studio job pages are no longer read. Time for a check-up session: the list of misses is output/coverage_gaps.csv.</div>` : "";
-  const runs = runList.map(r => { const v = covOf(r); return `<tr><td>${esc(String(r.when).slice(0, 16).replace("T", " "))}</td><td>${esc(r.openings)}</td><td class="${covCls(v)}">${v === null ? "" : v + "%"}</td><td class="small">${esc(String(r.summary || "").replace(/\s*\|?\s*coverage \d+%/, ""))}</td></tr>`; }).join("");
+  const runs = runList.map(r => { const v = covOf(r); return `<tr><td>${esc(String(r.when).slice(0, 16).replace("T", " "))}</td><td>${esc(r.openings)}</td><td class="${covCls(v)}">${v === null ? "" : v + "%"}</td><td class="small">${esc(String(r.summary || "").replace(/\s*\|?\s*(coverage|active read) \d+%/g, ""))}</td></tr>`; }).join("");
   const io = MODE === "local" ? `<h2>Your marks on this computer</h2><p class="small">Stars, embudo steps and notes are saved in this browser. To carry them to another computer (until the Google Sheet is set up), export here and import there: the newer change of each opening wins.</p>
    <div class="btns"><button class="btn" id="exp">⬇ Export marks</button><label class="btn">⬆ Import marks<input type="file" id="imp" accept=".json,application/json" hidden></label></div>` : "";
-  $("#lSum").innerHTML = io + covWarn + `<div class="kpis">${covBox}${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
+  $("#lSum").innerHTML = io + covWarn + `<div class="kpis">${covBox}${actBox}${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
    <h2>Studios with a job platform found</h2><table><thead><tr><th>Fit</th><th>Studios</th><th>Platform found</th><th>Coverage</th></tr></thead><tbody>${fits}</tbody></table>
    ${gapList()}
+   ${unreadList()}
    ${runs ? `<h2>Last syncs</h2><p class="small">Coverage: of the jobs that boards show for studios we know, the share we also read on the studio's own site. Goal ${COVERAGE_GOAL}%; below ${COVERAGE_ALERT}% something needs fixing.</p><table><thead><tr><th>When</th><th>Openings</th><th>Coverage</th><th>Summary</th></tr></thead><tbody>${runs}</tbody></table>` : ""}`;
 }
 
