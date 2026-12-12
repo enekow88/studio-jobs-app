@@ -775,6 +775,22 @@ $("#lR").addEventListener("click", e => {
 
 // ---------------------------------------------------------------- summary
 const COVERAGE_GOAL = 95, COVERAGE_ALERT = 85;
+const GAP_CAUSE = { "not read directly": "We don't read this studio's site (no careers page known)",
+  "source gave 0 jobs": "Its careers page gave no jobs to the reader", "source error": "Its careers page fails to load",
+  "source has jobs, not this one": "Its careers page lists other jobs, not this one" };
+// Studio job pages we fail to read: the job a board shows, why we missed it, where to look by hand
+function gapList() {
+  const G = objs(D.Gaps);
+  if (!G.length) return "";
+  const order = { High: 0, Medium: 1, Low: 2 };
+  G.sort((a, b) => (order[a.fit] ?? 3) - (order[b.fit] ?? 3) || a.company.localeCompare(b.company));
+  const rows = G.map(g => `<tr><td>${esc(g.fit)}</td><td><b>${esc(g.company)}</b><div class="small">${esc(GAP_CAUSE[g.cause] || g.cause)}</div></td>
+    <td>${safeUrl(g.board_url) ? `<a href="${safeUrl(g.board_url)}" target="_blank" rel="noopener">${esc(g.title)}</a>` : esc(g.title)}<div class="small">${esc(g.board)}</div></td>
+    <td>${safeUrl(g.studio_site) ? `<a href="${safeUrl(g.studio_site)}" target="_blank" rel="noopener">${esc(host(g.studio_site))} ↗</a>` : `<span class="small">no site known</span>`}</td></tr>`).join("");
+  return `<h2 id="gapsTitle">Studio job pages we fail to read (${G.length})</h2>
+   <p class="small">Jobs that boards show for studios we know, but that we don't find on the studio's own site. Open the studio's site: if you see where its jobs are listed, that address is what the reader needs.</p>
+   <table id="gaps"><thead><tr><th>Fit</th><th>Studio · why</th><th>Job on a board</th><th>Studio site</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
 function renderSummary() {
   const k = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
   const by = p => O.filter(o => o.priority === p).length;
@@ -791,6 +807,7 @@ function renderSummary() {
    <div class="btns"><button class="btn" id="exp">⬇ Export marks</button><label class="btn">⬆ Import marks<input type="file" id="imp" accept=".json,application/json" hidden></label></div>` : "";
   $("#lSum").innerHTML = io + covWarn + `<div class="kpis">${covBox}${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
    <h2>Studios with a job platform found</h2><table><thead><tr><th>Fit</th><th>Studios</th><th>Platform found</th><th>Coverage</th></tr></thead><tbody>${fits}</tbody></table>
+   ${gapList()}
    ${runs ? `<h2>Last syncs</h2><p class="small">Coverage: of the jobs that boards show for studios we know, the share we also read on the studio's own site. Goal ${COVERAGE_GOAL}%; below ${COVERAGE_ALERT}% something needs fixing.</p><table><thead><tr><th>When</th><th>Openings</th><th>Coverage</th><th>Summary</th></tr></thead><tbody>${runs}</tbody></table>` : ""}`;
 }
 
