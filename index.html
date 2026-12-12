@@ -60,6 +60,7 @@ body.wide main{max-width:none;padding-left:20px;padding-right:20px}
 .mode.mA{color:var(--A);background:color-mix(in srgb,var(--A) 12%,transparent)}.mode.mB{color:var(--B);background:color-mix(in srgb,var(--B) 12%,transparent)}
 .mode.mC{color:var(--C);background:color-mix(in srgb,var(--C) 12%,transparent)}.mode.mD{color:var(--mu)}
 .kind{padding:2px 9px;border-radius:99px;border:1px solid var(--ln)}
+.closed{padding:1px 6px;border-radius:6px;background:var(--warn);font-size:12px}
 .lang{padding:1px 6px;border-radius:6px;border:1px dashed var(--ln);font-size:12px;color:var(--mut,#666)}.kind.combat{font-weight:650;border-color:var(--ink)}
 .es{font-weight:650}
 .where{color:var(--mu)}
@@ -216,12 +217,27 @@ const MODE = "app";
 const EMBEDDED = /*__DATA__*/null;
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbxTO2TzushSZpviUHHYwmcfuATu70RAy7yU9nb7agoiY2oOENPlyMCM5A30_m-Cikfg/exec";   // app: the Apps Script address the phone app posts to
 
-// The phone app (GitHub Pages, no Google banner) has no Google sign-in: its key comes once in the link (#k=...),
-// stays in this phone's storage, and is taken out of the address bar. The key only reads data and sets marks.
+// The phone app (GitHub Pages, no Google banner) has no Google sign-in: its key comes in the link (#k=...) and is
+// kept in this phone's storage. It stays in the address too: iPhone gives a Home Screen app its own storage, empty,
+// and starts it at the address it was added from. Without a key the app asks for it once. The key only reads data
+// and sets marks.
 const APP_KEY = "studiojobs.appkey";
 if (MODE === "app") {
   const m = location.hash.match(/(?:^#|&)k=([\w-]+)/);
-  if (m) { localStorage.setItem(APP_KEY, m[1]); history.replaceState(null, "", location.pathname + location.search); }
+  if (m) localStorage.setItem(APP_KEY, m[1]);
+}
+function askKey(why) {   // the Home Screen app opened without its key: paste it once
+  $("#lO").innerHTML = `<div class="center"><p>${esc(why)}</p>
+    <p><input id="keyIn" type="password" autocomplete="off" placeholder="Paste your key" style="width:100%;max-width:420px;padding:10px;font-size:16px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"></p>
+    <p><button id="keyOk" style="padding:10px 18px;font-size:16px;border-radius:10px;border:0;background:var(--ac);color:#fff;font-weight:600">Save key</button></p></div>`;
+  $("#keyOk").addEventListener("click", () => {
+    const v = ($("#keyIn").value || "").trim().replace(/^.*[#&]k=/, "");
+    if (!/^[\w-]{6,}$/.test(v)) { toast("That doesn't look like the key"); return; }
+    localStorage.setItem(APP_KEY, v);
+    history.replaceState(null, "", location.pathname + location.search + "#k=" + v);
+    $("#lO").innerHTML = `<div class="center">Loading…</div>`;
+    start();
+  });
 }
 async function appCall(action, extra) {
   const key = localStorage.getItem(APP_KEY);
@@ -392,7 +408,7 @@ function openDetail(o) {
   const m = modal(`<h3>${esc(cleanTitle(o.title))}</h3>
     <div class="who"><span class="co">${esc(o.company)}</span>${o.studio_country ? `<span class="sm"> · ${esc(o.studio_country)}</span>` : ""}${o.studio_genres ? `<span class="sm"> · ${esc(o.studio_genres)}</span>` : ""}</div>
     ${o.studio_games ? `<div class="games">Recent games: <i>${o.studio_games.split("; ").map(esc).join(" · ")}</i></div>` : ""}
-    ${o.gone ? "" : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}${o.location ? `<span class="where" title="${esc(o.location)}">📍 ${esc(places(o.location).slice(0, 3).join(" · "))}</span>` : ""}</div>`}
+    ${o.gone ? "" : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}${closedChip(o)}${o.location ? `<span class="where" title="${esc(o.location)}">📍 ${esc(places(o.location).slice(0, 3).join(" · "))}</span>` : ""}</div>`}
     <div class="links" style="margin-top:6px">${safeUrl(o.url) ? `<a href="${safeUrl(o.url)}" target="_blank">Open listing ↗</a>` : ""}${o.gone ? `<span class="gone">no longer listed</span>` : ""}</div>
     <span class="lbl">Step</span><div class="btns" style="margin-top:0">${STAGES.map(([k, l]) => `<button class="btn${k === st ? " on" : ""}" data-to="${k}">${esc(l)}</button>`).join("")}</div>
     ${st === "closed" ? `<span class="lbl">Why it closed</span><select class="ed" data-reason><option value="">(not set)</option>${REASONS.map(x => `<option${x === r.reason ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
@@ -441,6 +457,10 @@ const MODE_NOTE = { A: "Top priority: remote and open to someone in Spain", B: "
 // a listing written in another language that doesn't require it ("Listing in French · English asked")
 function langChip(o) {
   return o.listing_lang ? `<span class="lang" title="The listing is written in another language but doesn't ask for it">🌐 ${esc(o.listing_lang)}</span>` : "";
+}
+// a board post the studio's own job platform no longer lists
+function closedChip(o) {
+  return o.check ? `<span class="closed" title="${esc(o.check)}">⚠ May be closed</span>` : "";
 }
 function combatChip(o) {
   if (o.kind !== "Combat design") return "";
@@ -500,7 +520,7 @@ function openingCard(o, i) {
    <div class="who"><span class="co">${esc(o.company)}</span>${o.studio_country ? `<span class="sm"> · ${esc(o.studio_country)}</span>` : ""}${o.studio_genres ? `<span class="sm"> · ${esc(o.studio_genres)}</span>` : ""}</div>
    ${games.length ? `<div class="games">Recent games: <i>${games.map(esc).join(" · ")}</i></div>` : ""}
    <div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}${wm.per ? ` (says ${esc(wm.per)})` : ""}">${esc(wm.label)}</span>
-     ${o.kind === "Combat design" ? combatChip(o) : `<span class="kind">Game design</span>`}${langChip(o)}
+     ${o.kind === "Combat design" ? combatChip(o) : `<span class="kind">Game design</span>`}${langChip(o)}${closedChip(o)}
      ${inSpain ? `<span class="es">📍 In Spain</span>` : ""}
      ${pl.length ? `<span class="where" title="${esc(o.location)}">📍 ${esc(pl.slice(0, 3).join(" · "))}${pl.length > 3 ? ` +${pl.length - 3}` : ""}</span>` : ""}
      ${o.known ? `<span class="tag" title="${esc(o.known)}">Already in your tracker</span>` : ""}
@@ -636,7 +656,7 @@ function jobCard(o) {
     ${fu ? `<div class="fu" title="No news for ${fu} days: time to follow up">⚠ Follow up · ${fu} days</div>` : ""}
     <div class="jt"><span${title !== o.title ? ` title="${esc(o.title)}"` : ""}>${esc(title)}</span>${!o.gone && safeUrl(o.url) ? `<a href="${safeUrl(o.url)}" target="_blank" rel="noopener" title="Open the listing" aria-label="Open the listing">↗</a>` : ""}</div>
     <div class="jco"><b>${esc(o.company)}</b>${o.studio_country ? ` · ${esc(o.studio_country)}` : ""}</div>
-    ${o.gone ? `<div class="gone">No longer listed</div>` : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}</div>`}
+    ${o.gone ? `<div class="gone">No longer listed</div>` : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}${closedChip(o)}</div>`}
     ${st === "closed" ? `<div class="small">✕ ${esc(r.reason || "Reason not set")}</div>` : ""}
     ${when ? `<div class="small">${esc(when)}</div>` : ""}
     ${r.note ? `<div class="jnote" title="${esc(r.note)}">📝 ${esc(r.note)}</div>` : ""}
@@ -866,6 +886,7 @@ async function start() {
     show(d.packed || !SHOWN ? await unpack(packed) : D, marks, MODE === "app" ? "app" : "server");
   } catch (e) {
     if (SHOWN) { $("#mode").textContent = "saved copy · offline"; toast("Could not reach the server: showing the saved copy"); }
+    else if (MODE === "app" && /key/.test(String(e && e.message || e))) askKey("This app needs your key once: paste it here (the long code after #k= in your link).");
     else $("#lO").innerHTML = `<div class="center">Could not load the data: ${esc(e && e.message || e)}</div>`;
   }
 }

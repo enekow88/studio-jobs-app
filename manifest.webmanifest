@@ -1,7 +1,6 @@
 {
  "name": "Studio Jobs",
  "short_name": "Studio Jobs",
- "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#0d1017",
