@@ -60,6 +60,8 @@ body.wide main{max-width:none;padding-left:20px;padding-right:20px}
 .mode.mA{color:var(--A);background:color-mix(in srgb,var(--A) 12%,transparent)}.mode.mB{color:var(--B);background:color-mix(in srgb,var(--B) 12%,transparent)}
 .mode.mC{color:var(--C);background:color-mix(in srgb,var(--C) 12%,transparent)}.mode.mD{color:var(--mu)}
 .kind{padding:2px 9px;border-radius:99px;border:1px solid var(--ln)}
+.cov-ok b,td.cov-ok{color:var(--A)}.cov-mid b,td.cov-mid{color:var(--C)}.cov-low b,td.cov-low{color:#d33}
+.cov-alert{background:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 .closed{padding:1px 6px;border-radius:6px;background:var(--warn);font-size:12px}
 .lang{padding:1px 6px;border-radius:6px;border:1px dashed var(--ln);font-size:12px;color:var(--mut,#666)}.kind.combat{font-weight:650;border-color:var(--ink)}
 .es{font-weight:650}
@@ -772,16 +774,24 @@ $("#lR").addEventListener("click", e => {
 });
 
 // ---------------------------------------------------------------- summary
+const COVERAGE_GOAL = 95, COVERAGE_ALERT = 85;
 function renderSummary() {
   const k = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
   const by = p => O.filter(o => o.priority === p).length;
   const fits = ["High", "Medium", "Low"].map(f => { const all = S.filter(s => s.combat_fit === f), w = all.filter(s => s.ats).length; return `<tr><td>${f}</td><td>${all.length}</td><td>${w}</td><td>${all.length ? Math.round(100 * w / all.length) : 0}%</td></tr>`; }).join("");
-  const runs = objs(D.Runs).slice().reverse().map(r => `<tr><td>${esc(String(r.when).slice(0, 16).replace("T", " "))}</td><td>${esc(r.openings)}</td><td class="small">${esc(r.summary)}</td></tr>`).join("");
+  // coverage: of the jobs boards show for studios we know, how many we also read at the studio itself
+  const covOf = r => { const m = String(r.summary || "").match(/coverage (\d+)%/); return m ? +m[1] : null; };
+  const runList = objs(D.Runs).slice().reverse();
+  const cov = runList.map(covOf).find(v => v !== null) ?? null;
+  const covCls = v => v === null ? "" : v >= COVERAGE_GOAL ? "cov-ok" : v >= COVERAGE_ALERT ? "cov-mid" : "cov-low";
+  const covBox = cov === null ? "" : `<div class="kpi ${covCls(cov)}" id="covKpi"><b>${cov}%</b><span>coverage · goal ${COVERAGE_GOAL}%</span></div>`;
+  const covWarn = cov !== null && cov < COVERAGE_ALERT ? `<div class="cov-alert" id="covAlert">⚠ Coverage fell to ${cov}% (below ${COVERAGE_ALERT}%): some studio job pages are no longer read. Time for a check-up session: the list of misses is output/coverage_gaps.csv.</div>` : "";
+  const runs = runList.map(r => { const v = covOf(r); return `<tr><td>${esc(String(r.when).slice(0, 16).replace("T", " "))}</td><td>${esc(r.openings)}</td><td class="${covCls(v)}">${v === null ? "" : v + "%"}</td><td class="small">${esc(String(r.summary || "").replace(/\s*\|?\s*coverage \d+%/, ""))}</td></tr>`; }).join("");
   const io = MODE === "local" ? `<h2>Your marks on this computer</h2><p class="small">Stars, embudo steps and notes are saved in this browser. To carry them to another computer (until the Google Sheet is set up), export here and import there: the newer change of each opening wins.</p>
    <div class="btns"><button class="btn" id="exp">⬇ Export marks</button><label class="btn">⬆ Import marks<input type="file" id="imp" accept=".json,application/json" hidden></label></div>` : "";
-  $("#lSum").innerHTML = io + `<div class="kpis">${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
+  $("#lSum").innerHTML = io + covWarn + `<div class="kpis">${covBox}${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
    <h2>Studios with a job platform found</h2><table><thead><tr><th>Fit</th><th>Studios</th><th>Platform found</th><th>Coverage</th></tr></thead><tbody>${fits}</tbody></table>
-   ${runs ? `<h2>Last syncs</h2><table><thead><tr><th>When</th><th>Openings</th><th>Summary</th></tr></thead><tbody>${runs}</tbody></table>` : ""}`;
+   ${runs ? `<h2>Last syncs</h2><p class="small">Coverage: of the jobs that boards show for studios we know, the share we also read on the studio's own site. Goal ${COVERAGE_GOAL}%; below ${COVERAGE_ALERT}% something needs fixing.</p><table><thead><tr><th>When</th><th>Openings</th><th>Coverage</th><th>Summary</th></tr></thead><tbody>${runs}</tbody></table>` : ""}`;
 }
 
 // Marks from an exported file: the newer change of each opening wins. Returns how many were taken.
