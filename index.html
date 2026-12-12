@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Jobs</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio Jobs">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1b5e">
+<meta name="robots" content="noindex">
+
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f7fb,#0d1017);--card:light-dark(#fff,#161b26);--ink:light-dark(#11151c,#e8ebf2);--mu:light-dark(#5d6575,#98a2b5);
+ --ln:light-dark(#dfe3ec,#283042);--ac:light-dark(#1f4fe0,#7d9bff);--acbg:light-dark(#e8eeff,#1b2547);
+ --A:light-dark(#0b7a43,#4fd18f);--B:light-dark(#2563eb,#7aa2ff);--C:light-dark(#8a6d00,#e3c35a);--D:light-dark(#9aa1ad,#6b7383);
+ --new:light-dark(#c2410c,#ff9a62);--warn:light-dark(#fff4d6,#3a2d0a)}
+*{box-sizing:border-box;min-width:0}
+/* app shell: the tab bar never moves, only <main> scrolls; no page bounce, no pull-to-refresh */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
+ display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+nav.top{position:relative;flex:0 0 auto;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--ln)}
+nav.top b{margin-right:10px;font-size:17px}
+.tab{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--mu);font-weight:600}
+.tab.on{background:var(--acbg);color:var(--ac)}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--mu);font-size:13px}
+.badge-mode{padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}
+main{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ padding:14px max(16px,calc(50% - 584px)) calc(60px + env(safe-area-inset-bottom))}
+body.wide main{max-width:none;padding-left:20px;padding-right:20px}
+.page{display:none}.page.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.search{flex:1 1 240px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);background:var(--card);padding:4px 10px;border-radius:99px;cursor:pointer;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:600}
+.chip .n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:8px;border-right:1px solid var(--ln)}
+.grp:last-child{border-right:0}
+.grp>span{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.count{color:var(--mu);font-size:13px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px}
+.card.st-discarded{opacity:.5}
+/* opening cards: what decides first (role, studio, work mode), the rest under Details */
+.card.job{display:block;padding:12px 14px 10px;border-left:5px solid var(--D)}
+.job.jA{border-left-color:var(--A)}.job.jB{border-left-color:var(--B)}.job.jC{border-left-color:var(--C)}
+.jhead{display:flex;gap:4px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.job .t{font-size:17px;line-height:1.3}
+.age{font-size:13px;color:var(--mu);white-space:nowrap}.age.old{color:var(--C)}
+.who{margin-top:1px}.who .sm{color:var(--mu);font-size:14px}
+.games{font-size:13px;color:var(--mu);margin-top:1px}.games i{font-style:normal;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;font-size:13px}
+.mode{font-weight:650;padding:2px 9px;border-radius:99px;border:1px solid}
+.mode.mA{color:var(--A);background:color-mix(in srgb,var(--A) 12%,transparent)}.mode.mB{color:var(--B);background:color-mix(in srgb,var(--B) 12%,transparent)}
+.mode.mC{color:var(--C);background:color-mix(in srgb,var(--C) 12%,transparent)}.mode.mD{color:var(--mu)}
+.kind{padding:2px 9px;border-radius:99px;border:1px solid var(--ln)}
+.lang{padding:1px 6px;border-radius:6px;border:1px dashed var(--ln);font-size:12px;color:var(--mut,#666)}.kind.combat{font-weight:650;border-color:var(--ink)}
+.es{font-weight:650}
+.where{color:var(--mu)}
+.mynote{margin-top:6px;font-size:13px;background:var(--warn);border-radius:6px;padding:3px 8px;cursor:pointer}
+.jfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln)}
+.jfoot .btn{font-size:13px;padding:4px 10px}
+.jfoot .btn.star{font-size:13px;line-height:inherit;color:var(--ink);padding:4px 10px}.jfoot .btn.star.on{color:#b58100;border-color:#e0a800;background:color-mix(in srgb,#e0a800 14%,transparent)}
+.jfoot .src{margin-left:auto;font-size:12px;color:var(--mu)}
+.jfoot .btn.ghost{border-color:transparent;color:var(--mu)}
+.inlay{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:13px}
+.inlay dl{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;margin:0}
+.inlay dt{color:var(--mu)}.inlay dd{margin:0}
+.inlay .note{grid-column:auto;margin:0}
+.prio{grid-row:span 3;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff}
+.pA{background:var(--A)}.pB{background:var(--B)}.pC{background:var(--C)}.pD{background:var(--D)}
+.t{font-weight:650;font-size:16px}
+.co{font-weight:600}
+.meta{color:var(--mu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--ln);color:var(--mu)}
+.tag.combat{border-color:var(--A);color:var(--A)}.tag.new{border-color:var(--new);color:var(--new);font-weight:700}
+.tag.rem{border-color:var(--B);color:var(--B)}
+.acts{grid-row:span 3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.sts{display:flex;gap:4px}
+.st{border:1px solid var(--ln);background:none;border-radius:8px;padding:3px 7px;cursor:pointer;font-size:14px}
+.st.on{background:var(--acbg);border-color:var(--ac)}
+.note{width:100%;border:1px dashed var(--ln);background:none;border-radius:8px;padding:4px 8px;font-size:13px;grid-column:2/3}
+.card>.meta,.card>.links{grid-column:2/3}
+.links{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.small{font-size:12px;color:var(--mu)}
+.warn{background:var(--warn);padding:2px 8px;border-radius:6px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--ln);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;background:var(--bg);position:sticky;top:-14px}
+.more{display:block;margin:12px auto;padding:8px 18px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mu);font-size:13px}
+h2{font-size:17px;margin:18px 0 8px}
+.center{text-align:center;padding:60px 10px;color:var(--mu)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.92}
+.subtabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--ln)}
+.subtab{border:0;background:none;padding:7px 12px;cursor:pointer;color:var(--mu);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.nB{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:var(--acbg);color:var(--ac);font-size:12px;margin-left:4px;text-align:center}
+.nB:empty{display:none}.nB.warnN{background:var(--new);color:#fff}
+.star{border:0;background:none;cursor:pointer;font-size:19px;line-height:1;color:var(--mu);padding:0 3px}.star.on{color:#e0a800}
+.stg{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--acbg);color:var(--ac);border:1px solid var(--ac);cursor:pointer;white-space:nowrap}
+.stg.add{background:none;color:var(--mu);border-color:var(--ln)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding-bottom:10px;overflow-x:auto;align-items:start}
+@media (min-width:1000px){.board{grid-template-columns:var(--cols,repeat(8,minmax(0,1fr)))}}
+.tscroll{overflow-x:auto}
+.col{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px;min-height:200px;display:flex;flex-direction:column;gap:8px}
+.col.none{background:transparent;border-style:dashed}
+.col h4 .nfu{color:var(--new);margin-left:6px}
+/* Hired and Closed fold into a narrow strip: label and count only; cards can still be dropped on it */
+.col.fold{padding:8px 0;cursor:pointer;align-items:center;min-height:260px;align-self:stretch}.col.fold:hover{border-color:var(--ac)}
+.col.fold .jc,.col.fold .empty{display:none}
+.col.fold h4{writing-mode:vertical-rl;margin:4px 0;gap:10px;justify-content:flex-start}
+.foldb{border:0;background:none;color:var(--mu);cursor:pointer;font:inherit;padding:0 2px;text-transform:none;letter-spacing:0}.foldb:hover{color:var(--ac)}
+.col.over{outline:2px dashed var(--ac);outline-offset:-2px}
+.col h4{margin:2px 4px 4px;font-size:12px;display:flex;justify-content:space-between;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+.col.hired h4{color:var(--A)}.col.closed h4{color:var(--D)}.col.closed .jc{opacity:.65}
+.jc{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 9px;cursor:grab;font-size:13px;display:grid;gap:3px;position:relative}
+.jc:hover{border-color:var(--ac)}.jc.drag{opacity:.4}
+.jc{border-left:4px solid var(--D);gap:4px}.jc.jA{border-left-color:var(--A)}.jc.jB{border-left-color:var(--B)}.jc.jC{border-left-color:var(--C)}
+.jc .jt{font-weight:650;font-size:14px;line-height:1.3;display:flex;gap:6px;justify-content:space-between;align-items:start}
+.jc .jt a{font-weight:400;flex:none;padding:0 4px;border-radius:5px}.jc .jt a:hover{background:var(--acbg);text-decoration:none}
+.jc .jco{color:var(--mu)}.jc .jco b{color:var(--ink);font-weight:600}
+.jc .facts{margin-top:2px;gap:4px;font-size:12px}.jc .mode,.jc .kind{padding:1px 6px;border-radius:6px;line-height:1.35}
+.jc .jact{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.jc .mv{border:1px solid var(--ln);background:var(--card);border-radius:7px;padding:2px 8px;cursor:pointer;font-size:12px;color:var(--ink)}
+.jc .mv:hover{border-color:var(--ac);color:var(--ac);text-decoration:none}
+.jc .mv.nx{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:600}
+.jc .jnote{font-size:12px;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jc .fu{background:color-mix(in srgb,var(--new) 12%,transparent);border-radius:6px;padding:2px 7px;justify-self:start}
+
+.fu{color:var(--new);font-weight:600;font-size:12px}
+.empty{color:var(--mu);font-size:12px;text-align:center;padding:14px 4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.modal>div{background:var(--card);border-radius:14px;padding:16px 18px;max-width:540px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--ln)}
+.modal h3{margin:0 0 4px;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{border:1px solid var(--ln);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer}
+.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.on{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:600}
+.lbl{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.ed{width:100%;border:1px solid var(--ln);border-radius:8px;padding:6px 8px;background:var(--bg)}
+.funnel{display:grid;gap:5px;margin:6px 0 16px;max-width:760px}
+.fr{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;font-size:13px}
+.fbar{height:18px;border-radius:5px;background:var(--B);min-width:2px}
+.fr .small{text-align:right}
+#lP th,#eRes th,.modal th{position:static}
+#lP td.dt{white-space:nowrap}#lP td.loc{max-width:220px}
+th.sort{cursor:pointer;user-select:none}th.sort.on{color:var(--ac)}
+.gone{font-size:12px;color:var(--mu);font-style:italic}
+.ehead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}
+.ehead b.big{font-size:17px}
+.fudet{background:var(--warn);border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:13px}.fudet summary{cursor:pointer}
+.fulist{margin-top:8px}
+.fulist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fulist a{cursor:pointer;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:2px 10px;color:var(--ink)}.fulist a:hover{border-color:var(--new);text-decoration:none}.fulist a b{color:var(--new)}
+@media (max-width:999px){.board{grid-template-columns:var(--colsm);overflow-x:auto;scroll-snap-type:x mandatory}.col{scroll-snap-align:start}}
+@media (max-width:700px){.jfoot .lbl-m{display:none}.jfoot .src{margin-left:0;width:100%}.inlay dl{grid-template-columns:1fr}.inlay dt{margin-top:4px}}
+@media (max-width:700px){nav.top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}nav.top .right{display:none}
+ nav.top>*{flex:0 0 auto}nav.top b{margin-right:4px;font-size:0}nav.top b::first-letter{font-size:20px}.tab{white-space:nowrap;padding:7px 9px}
+ .fr{grid-template-columns:110px 1fr 100px}.card{grid-template-columns:30px 1fr}.prio{grid-row:auto}.card>.meta,.card>.links,.card>.note{grid-column:1/-1}.acts{grid-row:auto;grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+ .grp{border-right:0}th{position:static}.hide-m{display:none}}
+</style></head>
+<body>
+<nav class="top">
+ <b>🎮 Studio Jobs</b>
+ <button class="tab on" data-p="openings">💼 Openings</button>
+ <button class="tab" data-p="embudo">🎯 Embudo <span class="nB" id="nEmb"></span></button>
+ <button class="tab" data-p="studios">🗂️ Studios</button>
+ <button class="tab" data-p="recruiters">🤝 Recruiters</button>
+ <button class="tab" data-p="summary">📈 Summary</button>
+ <span class="right"><span id="saved"></span><span class="badge-mode" id="mode"></span><a id="sheetLink" target="_blank" hidden>Sheet ↗</a></span>
+</nav>
+<main>
+<section class="page on" id="p-openings">
+ <div class="subtabs"><button class="subtab on" data-s="all">🔍 All openings</button><button class="subtab" data-s="presel">⭐ Preseleccionados <span class="nB" id="nPre"></span></button></div>
+ <div id="subAll">
+  <div class="bar"><input class="search" id="qO" placeholder="Search title, company, location… ( / )" autocomplete="off"></div>
+  <div class="bar" id="fO"></div>
+  <div class="count" id="cO"></div>
+  <div id="lO"><div class="center">Loading…</div></div>
+ </div>
+ <div id="subPre" hidden>
+  <div class="bar" id="fP"></div>
+  <div class="count" id="cP"></div>
+  <div id="lP"></div>
+ </div>
+</section>
+<section class="page" id="p-embudo">
+ <div class="ehead" id="eHead"></div>
+ <div id="eFollow"></div>
+ <div class="board" id="board"></div>
+ <h2>Results</h2>
+ <div id="eRes"></div>
+</section>
+<section class="page" id="p-studios">
+ <div class="bar"><input class="search" id="qS" placeholder="Search studio, country, platform…" autocomplete="off"></div>
+ <div class="bar" id="fS"></div>
+ <div class="count" id="cS"></div>
+ <div id="lS"></div>
+</section>
+<section class="page" id="p-recruiters"><div id="lR"></div></section>
+<section class="page" id="p-summary"><div id="lSum"></div></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const MODE = "app";
+const EMBEDDED = /*__DATA__*/null;
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbxTO2TzushSZpviUHHYwmcfuATu70RAy7yU9nb7agoiY2oOENPlyMCM5A30_m-Cikfg/exec";   // app: the Apps Script address the phone app posts to
+
+// The phone app (GitHub Pages, no Google banner) has no Google sign-in: its key comes once in the link (#k=...),
+// stays in this phone's storage, and is taken out of the address bar. The key only reads data and sets marks.
+const APP_KEY = "studiojobs.appkey";
+if (MODE === "app") {
+  const m = location.hash.match(/(?:^#|&)k=([\w-]+)/);
+  if (m) { localStorage.setItem(APP_KEY, m[1]); history.replaceState(null, "", location.pathname + location.search); }
+}
+async function appCall(action, extra) {
+  const key = localStorage.getItem(APP_KEY);
+  if (!key) throw new Error("this phone has no key yet: open the link with the key once");
+  const r = await fetch(SYNC_URL, { method: "POST", body: JSON.stringify(Object.assign({ panel: key, action }, extra)) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error === "not_allowed" ? "the key was refused: open the link with the key again" : j.error);
+  return j;
+}
+
+// ---------------------------------------------------------------- server / local storage
+const LS_KEY = "studiojobs.status.v1";
+const api = {
+  load(have) {   // server: {stamp, packed (only if newer than `have`), Status}
+    if (MODE === "local") return Promise.resolve(EMBEDDED);
+    if (MODE === "app") return appCall("getData", { have: have || "" }).then(j => JSON.parse(j.data));
+    return new Promise((ok, ko) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(ko).getData(have || ""));
+  },
+  setStatus(url, r) {   // r: status, note, company, title, presel, stage, stage_log, reason, location
+    if (MODE === "local") {
+      const m = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+      m[url] = r;
+      localStorage.setItem(LS_KEY, JSON.stringify(m));
+      return Promise.resolve();
+    }
+    const x = { presel: r.presel || "", stage: r.stage || "", stage_log: r.stage_log || "", reason: r.reason || "", location: r.location || "" };
+    if (MODE === "app") return appCall("setStatus", { args: [url, r.status || "", r.note || "", r.company || "", r.title || "", x] });
+    return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)
+      .setStatus(url, r.status || "", r.note || "", r.company || "", r.title || "", x));
+  }
+};
+
+// Server copy: the last data this browser downloaded is kept here, so the panel opens at once; the server is then asked
+// only for what changed (the data after a new check, and the marks). Never used by the local copy.
+const CACHE_KEY = "studiojobs.cache.v1";
+const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } };
+function writeCache(patch) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(Object.assign(readCache() || {}, patch))); } catch (e) { /* full: just slower next time */ }
+}
+async function unpack(b64) {   // base64 of gzipped JSON, as the server packs it
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? esc(u) : "";
+const objs = t => (t && t.rows || []).map(r => Object.fromEntries(t.header.map((h, i) => [h, r[i] == null ? "" : String(r[i])])));
+const norm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); }
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+
+let D = {}, O = [], S = [], R = [], ST = {}, OBY = {};
+// Triage marks on an opening (the ⭐ star and the 🎯 embudo are separate, below)
+const STATUS = [["watch", "👀", "Watch"], ["discarded", "✕", "Discarded"]];
+// Embudo: one column per step of an application. stage_log keeps the day each step was reached.
+const STAGES = [["toapply", "To apply"], ["applied", "Applied"], ["screen", "Recruiter screen"], ["test", "Design test"],
+  ["interview", "Interviews"], ["offer", "Offer"], ["hired", "✓ Hired"], ["closed", "✕ Closed"]];
+const STAGE_NAME = Object.fromEntries(STAGES);
+const STAGE_IX = Object.fromEntries(STAGES.map(([k], i) => [k, i]));
+const REASONS = ["No reply", "Rejected after CV", "Rejected after recruiter screen", "Rejected after design test", "Rejected after interviews",
+  "Role closed or filled", "I withdrew", "Salary", "Location / relocation", "Other"];
+// Days without news before a follow-up is due, per step
+const FOLLOW_DAYS = { applied: 14, screen: 7, test: 7, interview: 7, offer: 3 };
+
+// ---------------------------------------------------------------- filters
+const F = { prio: new Set(), kind: "", rem: "", via: "", st: "open", isNew: false, hideLang: false, q: "" };
+const FS = { fit: new Set(["High"]), plat: "", q: "", shown: 150 };
+const FP = { prio: "", rem: "", kind: "", emb: "", listed: "", sort: "prio", asc: true };
+
+function remoteGroup(r) { const x = r.remote || ""; return /^Remote \(Europe|^Remote$/.test(x) ? "eu" : /^Remote/.test(x) ? "other" : x === "Hybrid" ? "hybrid" : "none"; }
+const recOf = url => ST[url] || {};
+function statusOf(o) { return recOf(o.url).status || ""; }
+const isPre = o => !!recOf(o.url).presel;
+const stageOf = o => recOf(o.url).stage || "";
+function logOf(url) { try { const l = JSON.parse(recOf(url).stage_log || "{}"); return l && typeof l === "object" ? l : {}; } catch (e) { return {}; } }
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const daysSince = d => /^\d{4}-\d{2}-\d{2}/.test(d || "") ? Math.round((new Date(today() + "T12:00:00") - new Date(d.slice(0, 10) + "T12:00:00")) / 864e5) : null;   // calendar days, any time of day
+function lastMove(o) { const s = stageOf(o); return logOf(o.url)[s] || String(recOf(o.url).updated || "").slice(0, 10); }
+function followDue(o) { const n = FOLLOW_DAYS[stageOf(o)], d = daysSince(lastMove(o)); return n && d != null && d >= n ? d : 0; }
+// An opening by URL; one that's no longer listed is rebuilt from what was saved with its status
+function item(url) {
+  if (OBY[url]) return OBY[url];
+  const r = recOf(url);
+  return { url, title: r.title || url, company: r.company || "", location: r.location || "", remote: "", kind: "", priority: "", via: "", gone: true };
+}
+const preList = () => Object.keys(ST).filter(u => ST[u].presel).map(item);
+const embList = () => Object.keys(ST).filter(u => STAGE_IX[ST[u].stage] != null).map(item);
+
+function chip(label, on, n, act) { return `<button class="chip${on ? " on" : ""}" data-act="${esc(act)}">${esc(label)}${n != null ? `<span class="n">${n}</span>` : ""}</button>`; }
+
+// ---------------------------------------------------------------- saving
+// The panel changes at once; saves go to the server one after another in the background. A save that fails puts the
+// mark back (unless it was changed again since) and says so. Pass wait=true to get the server's answer (note dialog).
+const PENDING = {};   // url -> the record being saved (kept when fresher server data arrives meanwhile)
+let SAVES = Promise.resolve(), NSAVING = 0;
+function saveRec(o, patch, wait) {
+  const prev = ST[o.url];
+  const r = Object.assign({}, prev || {}, patch, { updated: new Date().toISOString() });
+  if (!o.gone) Object.assign(r, { company: o.company || "", title: o.title || "", location: o.location || "" });
+  ST[o.url] = r; PENDING[o.url] = r; NSAVING++;
+  $("#saved").textContent = "Saving…";
+  counts();
+  const done = SAVES = SAVES.then(() => api.setStatus(o.url, r)).then(() => true, e => {
+    if (ST[o.url] === r) { if (prev) ST[o.url] = prev; else delete ST[o.url]; counts(); if (!wait) rerender(); }
+    toast("Not saved: " + (e && e.message || e));
+    return false;
+  }).then(ok => {
+    if (PENDING[o.url] === r) delete PENDING[o.url];
+    if (--NSAVING === 0) {
+      $("#saved").textContent = ok ? "Saved" : "";
+      setTimeout(() => { if ($("#saved").textContent === "Saved") $("#saved").textContent = ""; }, 1500);
+    }
+    if (ok && MODE !== "local") writeCache({ marks: ST });
+    return ok;
+  });
+  return wait ? done : Promise.resolve(true);
+}
+addEventListener("beforeunload", e => { if (NSAVING) { e.preventDefault(); e.returnValue = ""; } });   // a save still on its way
+function counts() {
+  $("#nPre").textContent = preList().length || "";
+  const act = embList().filter(o => !["hired", "closed"].includes(stageOf(o))), due = act.filter(followDue).length;
+  const n = $("#nEmb"); n.textContent = due ? "⚠ " + due : act.length || ""; n.classList.toggle("warnN", !!due);
+  n.title = due ? `${due} follow-up${due > 1 ? "s" : ""} due` : `${act.length} applications in progress`;
+}
+function togglePre(o) {
+  const on = !isPre(o);
+  return saveRec(o, { presel: on ? today() : "" }).then(ok => ok && toast(on ? `⭐ ${o.title} → Preseleccionados` : `${o.title} removed from Preseleccionados`));
+}
+// Move an opening to an embudo step. Applied asks the day; Closed asks why. Earlier days in the log stay.
+function moveTo(o, stage, done) {
+  const finish = (day, reason) => {
+    const log = logOf(o.url);
+    if (stage) log[stage] = day || today();
+    const patch = { stage, stage_log: stage ? JSON.stringify(log) : recOf(o.url).stage_log || "" };
+    if (stage === "closed") patch.reason = reason || recOf(o.url).reason || "";
+    if (stage && stage !== "closed") patch.reason = "";
+    if (stage && !isPre(o)) patch.presel = today();   // what you apply to is on your shortlist too
+    saveRec(o, patch).then(ok => { if (ok) toast(stage ? `${o.title} → ${STAGE_NAME[stage]}` : `${o.title} removed from the embudo`); (done || rerender)(); });
+  };
+  if (stage === "applied") return askDay(`When did you apply to ${o.title}?`, finish);
+  if (stage === "closed") return askReason(o, r => finish(today(), r));
+  finish(today());
+}
+function modal(html) {
+  const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div>${html}</div>`;
+  m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); });
+  document.body.append(m); return m;
+}
+function askDay(title, then) {
+  const m = modal(`<h3>${esc(title)}</h3><input class="ed" type="date" value="${today()}" max="${today()}">
+    <div class="btns"><button class="btn pri" data-ok>Save</button><button class="btn" data-x>Cancel</button></div>`);
+  const inp = m.querySelector("input"); inp.focus();
+  m.querySelector("[data-ok]").onclick = () => { m.remove(); then(inp.value || today()); };
+}
+function askReason(o, then) {
+  const m = modal(`<h3>Why did ${esc(o.title)} close?</h3><p class="small">It feeds the results below the board. You can change it later.</p>
+    <div class="btns">${REASONS.map(r => `<button class="btn" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+    <div class="btns"><button class="btn" data-later>Later</button><button class="btn" data-x>Cancel</button></div>`);
+  m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { m.remove(); then(b.dataset.r); });
+  m.querySelector("[data-later]").onclick = () => { m.remove(); then(""); };
+}
+// Details of one application: its steps with dates, note, reason, move buttons
+function openDetail(o) {
+  const r = recOf(o.url), log = logOf(o.url), st = stageOf(o);
+  const steps = STAGES.filter(([k]) => log[k]).map(([k, l]) => `<tr><td>${esc(l)}</td><td>${esc(log[k])}</td></tr>`).join("");
+  const m = modal(`<h3>${esc(cleanTitle(o.title))}</h3>
+    <div class="who"><span class="co">${esc(o.company)}</span>${o.studio_country ? `<span class="sm"> · ${esc(o.studio_country)}</span>` : ""}${o.studio_genres ? `<span class="sm"> · ${esc(o.studio_genres)}</span>` : ""}</div>
+    ${o.studio_games ? `<div class="games">Recent games: <i>${o.studio_games.split("; ").map(esc).join(" · ")}</i></div>` : ""}
+    ${o.gone ? "" : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}${o.location ? `<span class="where" title="${esc(o.location)}">📍 ${esc(places(o.location).slice(0, 3).join(" · "))}</span>` : ""}</div>`}
+    <div class="links" style="margin-top:6px">${safeUrl(o.url) ? `<a href="${safeUrl(o.url)}" target="_blank">Open listing ↗</a>` : ""}${o.gone ? `<span class="gone">no longer listed</span>` : ""}</div>
+    <span class="lbl">Step</span><div class="btns" style="margin-top:0">${STAGES.map(([k, l]) => `<button class="btn${k === st ? " on" : ""}" data-to="${k}">${esc(l)}</button>`).join("")}</div>
+    ${st === "closed" ? `<span class="lbl">Why it closed</span><select class="ed" data-reason><option value="">(not set)</option>${REASONS.map(x => `<option${x === r.reason ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
+    ${steps ? `<span class="lbl">Dates</span><table><tbody>${steps}</tbody></table>` : ""}
+    <span class="lbl">Notes (contacts, salary, interview dates…)</span><textarea class="ed" rows="4" data-n>${esc(r.note || "")}</textarea>
+    <div class="btns"><button class="btn pri" data-save>Save note</button><button class="btn" data-rm>Remove from embudo</button><button class="btn" data-x>Close</button></div>`);
+  m.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { if (b.dataset.to === st) return; m.remove(); moveTo(o, b.dataset.to); });
+  const rs = m.querySelector("[data-reason]"); if (rs) rs.onchange = () => saveRec(o, { reason: rs.value }).then(rerender);
+  m.querySelector("[data-save]").onclick = () => { saveRec(o, { note: m.querySelector("[data-n]").value }, true).then(ok => { if (ok) { m.remove(); rerender(); } }); };
+  m.querySelector("[data-rm]").onclick = () => { if (confirm("Remove this application from the embudo? Its dates are kept if you add it back.")) { m.remove(); moveTo(o, ""); } };
+}
+function moveMenu(o, x, y) {
+  const m = modal(`<h3>Move ${esc(o.title)} to…</h3><div class="btns">${STAGES.map(([k, l]) => `<button class="btn${k === stageOf(o) ? " on" : ""}" data-to="${k}">${esc(l)}</button>`).join("")}</div>
+    <div class="btns"><button class="btn" data-x>Cancel</button></div>`);
+  m.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { m.remove(); if (b.dataset.to !== stageOf(o)) moveTo(o, b.dataset.to); });
+}
+
+// ---------------------------------------------------------------- openings: all
+function renderOpeningFilters() {
+  const c = (f) => O.filter(f).length;
+  const st = [["open", "Not discarded", o => statusOf(o) !== "discarded"], ["todo", "To review", o => !statusOf(o) && !isPre(o) && !stageOf(o)],
+    ["presel", "⭐ Preseleccionados", isPre], ["emb", "🎯 In embudo", o => !!stageOf(o)],
+    ...STATUS.map(([k, ic, l]) => [k, ic + " " + l, o => statusOf(o) === k]), ["all", "All", () => true]];
+  F._st = Object.fromEntries(st.map(([k, , f]) => [k, f]));
+  $("#fO").innerHTML =
+    `<div class="grp"><span>Priority</span>${[["A", "A · Spain OK"], ["B", "B · Remote elsewhere / hybrid"], ["C", "C · Not stated"], ["D", "D · On-site"]].map(([p, l]) => chip(l, F.prio.has(p), c(o => o.priority === p), "prio:" + p)).join("")}</div>` +
+    `<div class="grp"><span>Role</span>${chip("Combat", F.kind === "Combat design", c(o => o.kind === "Combat design"), "kind:Combat design")}${chip("Game design", F.kind === "Game design", c(o => o.kind === "Game design"), "kind:Game design")}</div>` +
+    `<div class="grp"><span>Language</span>${chip("Hide 🌐 other-language listings", F.hideLang, c(o => !o.listing_lang), "hideLang:1")}</div>` +
+    `<div class="grp"><span>Remote</span>${chip("Europe / anywhere", F.rem === "eu", c(o => remoteGroup(o) === "eu"), "rem:eu")}${chip("Other remote", F.rem === "other", c(o => remoteGroup(o) === "other"), "rem:other")}${chip("Hybrid", F.rem === "hybrid", c(o => remoteGroup(o) === "hybrid"), "rem:hybrid")}${chip("Not remote / unknown", F.rem === "none", c(o => remoteGroup(o) === "none"), "rem:none")}</div>` +
+    `<div class="grp"><span>Source</span>${chip("Studio page", F.via === "direct", c(o => o.via === "direct"), "via:direct")}${chip("Board / recruiter", F.via === "rec", c(o => o.via !== "direct"), "via:rec")}${chip("NEW", F.isNew, c(o => o.new), "new")}</div>` +
+    `<div class="grp"><span>Status</span>${st.map(([k, l, f]) => chip(l, F.st === k, c(f), "st:" + k)).join("")}</div>`;
+}
+
+function filteredOpenings() {
+  const q = norm(F.q), stf = F._st[F.st] || (() => true);
+  return O.filter(o =>
+    (!F.prio.size || F.prio.has(o.priority)) && (!F.kind || o.kind === F.kind) && (!F.rem || remoteGroup(o) === F.rem) &&
+    (!F.via || (F.via === "direct" ? o.via === "direct" : o.via !== "direct")) && (!F.isNew || o.new) && (!F.hideLang || !o.listing_lang) && stf(o) &&
+    (!q || norm([o.title, o.company, o.location, o.remote, o.via].join(" ")).includes(q)));
+}
+
+// ---- what an opening card shows, in words (no codes to decode)
+const MODE_NOTE = { A: "Top priority: remote and open to someone in Spain", B: "Remote elsewhere only, or hybrid",
+  C: "The listing doesn't say if it's remote", D: "The listing says on-site only" };
+// a generic title ("Game Designer") whose listing is about enemies, bosses, encounters... counts as combat
+// a listing written in another language that doesn't require it ("Listing in French · English asked")
+function langChip(o) {
+  return o.listing_lang ? `<span class="lang" title="The listing is written in another language but doesn't ask for it">🌐 ${esc(o.listing_lang)}</span>` : "";
+}
+function combatChip(o) {
+  if (o.kind !== "Combat design") return "";
+  return o.combat_why ? `<span class="kind combat" title="${esc(o.combat_why)}">⚔ Combat <span class="small">(listing)</span></span>`
+    : `<span class="kind combat">⚔ Combat</span>`;
+}
+function workMode(o) {
+  const raw = String(o.remote || ""), per = (raw.match(/ \(per ([^)]*)\)$/) || [])[1], r = raw.replace(/ \(per [^)]*\)$/, "");
+  let m;
+  const label = r === "Remote (Spain OK)" ? "🌍 Remote · Spain OK" : r === "Remote (Europe/anywhere)" ? "🌍 Remote · Europe OK"
+    : r === "Remote" ? "🌍 Remote · region not said" : /^Remote \(outside Europe/.test(r) ? "🌍 Remote · outside Europe"
+    : (m = r.match(/^Remote \((.*) only\)$/)) ? `🌍 Remote · ${m[1]} only` : r === "Hybrid" ? "🔀 Hybrid"
+    : r === "On-site only" ? "🏢 On-site only" : !r || r === "Not stated" ? "❔ Work mode not stated"
+    : r === "Not stated (studio hires remotely)" ? "❔ Not stated · this studio hires remotely" : r;
+  return { label, raw, per };
+}
+const SPAIN = /\b(spain|españa|espana|madrid|barcelona|bilbao|valencia|sevilla|seville|m[aá]laga|zaragoza|donostia|san sebasti[aá]n|vitoria)\b/i;
+// "Warsaw, Masovian Voivodeship, Poland; Remote; Warsaw, PL" -> ["Warsaw"]; a list of countries stays a list
+function places(loc) {
+  const out = [], seen = new Set();
+  String(loc || "").split(/;\s*/).forEach(p => {
+    p = p.trim(); if (!p || /^remote\b/i.test(p)) return;
+    const bits = p.split(/,\s*/);
+    (bits.length > 3 && !/\d/.test(p) ? bits : [bits[0]]).forEach(x => {   // 4+ names without numbers: a list of countries
+      x = x.replace(/\s*\(remote\)\s*/i, "").trim();
+      const k = norm(x).replace("warszawa", "warsaw");
+      if (!x || seen.has(k)) return; seen.add(k); out.push(x);
+    });
+  });
+  return out.length > 1 ? out.filter(x => !/^[A-Z]{2}$/.test(x)) : out;   // a bare country code only when nothing better
+}
+function ago(d) {
+  const n = daysSince(d);
+  return n == null ? "" : n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? `${n} days ago` : n < 60 ? `${Math.round(n / 7)} weeks ago` : `${Math.round(n / 30)} months ago`;
+}
+const cleanTitle = t => String(t || "").replace(/\s*[|–—-]\s*(fully\s+|100%\s+)?remote\b[^|]*$/i, "").replace(/\s*\((fully\s+)?remote[^)]*\)\s*$/i, "") || t;
+function alsoLinks(o) {
+  return String(o.also_at || "").split("; ").filter(Boolean).map(x => x.match(/^(.*?): (https?:\/\/\S+)$/)).filter(Boolean);
+}
+const OPEN_DET = new Set();   // cards with Details open stay open across redraws
+
+function stageButton(o, cls) {
+  const st = stageOf(o);
+  return st ? `<button class="${cls || "stg"}" data-emb title="Open in the embudo">🎯 ${esc(STAGE_NAME[st])}</button>`
+            : `<button class="${cls ? cls + " add" : "stg add"}" data-emb title="Add to the embudo (To apply)">🎯 Add to embudo</button>`;
+}
+function openingCard(o, i) {
+  const s = recOf(o.url), st = s.status || "", wm = workMode(o), pl = places(o.location), also = alsoLinks(o);
+  const age = o.posted ? `posted ${ago(o.posted)}` : o.first_seen ? `found ${ago(o.first_seen)}` : "";
+  const old = (daysSince(o.posted) || 0) > 45, open = OPEN_DET.has(o.url), title = cleanTitle(o.title);
+  const inSpain = SPAIN.test(o.location || "") && o.priority !== "A";
+  const games = String(o.studio_games || "").split("; ").filter(Boolean);
+  const btn = (k, ic, l) => `<button class="btn${st === k ? " on" : ""}" data-st="${k}" aria-pressed="${st === k}" title="${st === k ? "Undo: " : ""}${l}">${ic}<span class="lbl-m"> ${l}</span></button>`;
+  return `<div class="card job j${esc(o.priority)} st-${esc(st)}" data-i="${i}" data-prio="${esc(o.priority)}">
+   <div class="jhead"><div class="t"${title !== o.title ? ` title="${esc(o.title)}"` : ""}>${esc(title)}</div>
+     <div class="age${old ? " old" : ""}"${old ? ` title="Posted ${esc(o.posted)}: it may already be filled"` : o.posted ? ` title="Posted ${esc(o.posted)}"` : ""}>${o.new ? `<span class="tag new">NEW</span> ` : ""}${esc(age)}</div></div>
+   <div class="who"><span class="co">${esc(o.company)}</span>${o.studio_country ? `<span class="sm"> · ${esc(o.studio_country)}</span>` : ""}${o.studio_genres ? `<span class="sm"> · ${esc(o.studio_genres)}</span>` : ""}</div>
+   ${games.length ? `<div class="games">Recent games: <i>${games.map(esc).join(" · ")}</i></div>` : ""}
+   <div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}${wm.per ? ` (says ${esc(wm.per)})` : ""}">${esc(wm.label)}</span>
+     ${o.kind === "Combat design" ? combatChip(o) : `<span class="kind">Game design</span>`}${langChip(o)}
+     ${inSpain ? `<span class="es">📍 In Spain</span>` : ""}
+     ${pl.length ? `<span class="where" title="${esc(o.location)}">📍 ${esc(pl.slice(0, 3).join(" · "))}${pl.length > 3 ? ` +${pl.length - 3}` : ""}</span>` : ""}
+     ${o.known ? `<span class="tag" title="${esc(o.known)}">Already in your tracker</span>` : ""}
+     ${o.possible_match ? `<span class="warn" title="${esc(o.possible_match)}">⚠ Maybe a duplicate</span>` : ""}</div>
+   ${s.note ? `<div class="mynote" data-det title="Edit under Details">📝 ${esc(s.note)}</div>` : ""}
+   <div class="jfoot"><a class="btn pri" href="${safeUrl(o.url)}" target="_blank" rel="noopener">Open listing ↗</a>${stageButton(o, "btn")}
+     <button class="btn star${isPre(o) ? " on" : ""}" data-pre aria-pressed="${isPre(o)}" title="${isPre(o) ? "Remove from Preseleccionados" : "Add to Preseleccionados"}">${isPre(o) ? "★" : "☆"}<span class="lbl-m"> ${isPre(o) ? "Shortlisted" : "Shortlist"}</span></button>
+     ${btn("watch", "👀", "Watch")}${btn("discarded", "✕", "Discard")}
+     <button class="btn ghost" data-det aria-expanded="${open}">${open ? "Hide details ▴" : "Details ▾"}</button>
+     <span class="src">via ${esc(o.via === "direct" ? "the studio's page" : o.via)}${also.length ? ` · also on ${also.length === 1 ? esc(also[0][1]) : also.length + " boards"}` : ""}</span></div>
+   <div class="inlay"${open ? "" : " hidden"}><dl>
+     <dt>Work mode</dt><dd>${esc(wm.raw || "Not stated")} <span class="small">· ${esc(MODE_NOTE[o.priority] || "")}</span></dd>${o.combat_why ? `
+     <dt>Why combat</dt><dd>${esc(o.combat_why)}</dd>` : ""}
+     <dt>Where</dt><dd>${esc(o.location || "Not given")}</dd>
+     <dt>Dates</dt><dd>${o.posted ? `Posted ${esc(o.posted)} · ` : ""}first found ${esc(o.first_seen || "?")}</dd>
+     <dt>Listing</dt><dd class="links"><a href="${safeUrl(o.url)}" target="_blank" rel="noopener">${esc(o.via === "direct" ? "Studio's page" : o.via)} ↗</a>${also.map(m => `<a href="${safeUrl(m[2])}" target="_blank" rel="noopener">${esc(m[1])} ↗</a>`).join("")}</dd>
+     ${o.possible_match ? `<dt>Maybe the same as</dt><dd>${esc(o.possible_match)}</dd>` : ""}
+     <dt>Studio</dt><dd>${esc(o.company)}${o.studio_fit ? ` · combat fit ${esc(o.studio_fit)} <span class="small">(how much of its work is action/combat games)</span>` : ""}${games.length ? `<br><span class="small">${games.map(esc).join(" · ")}</span>` : ""}</dd>
+     <dt>My note</dt><dd><input class="note ed" data-note placeholder="Contacts, salary, why it fits…" value="${esc(s.note || "")}"></dd>
+   </dl><div class="btns"><button class="btn" data-copy>📋 Copy details</button></div></div>
+  </div>`;
+}
+
+let shownO = 100;
+function renderOpenings() {
+  renderOpeningFilters();
+  const list = filteredOpenings();
+  $("#cO").textContent = `${list.length} of ${O.length} openings`;
+  $("#lO").innerHTML = list.length ? list.slice(0, shownO).map(o => openingCard(o, O.indexOf(o))).join("") +
+    (list.length > shownO ? `<button class="more" data-more>Show more (${list.length - shownO})</button>` : "")
+    : `<div class="center">${O.length ? "No openings match these filters." : "No openings yet. Run the job check on the computer, then sync."}</div>`;
+}
+
+$("#lO").addEventListener("click", e => {
+  if (e.target.closest("[data-more]")) { shownO += 100; renderOpenings(); return; }
+  const card = e.target.closest(".card"); if (!card) return;
+  const o = O[+card.dataset.i];
+  if (e.target.closest("[data-det]")) {
+    const on = !OPEN_DET.has(o.url); on ? OPEN_DET.add(o.url) : OPEN_DET.delete(o.url);
+    card.querySelector(".inlay").hidden = !on;
+    const t = card.querySelector(".jfoot [data-det]"); t.textContent = on ? "Hide details ▴" : "Details ▾"; t.setAttribute("aria-expanded", on);
+    if (on && e.target.closest(".mynote")) card.querySelector("[data-note]").focus();
+    return;
+  }
+  if (e.target.closest("[data-pre]")) { togglePre(o).then(renderOpenings); return; }
+  if (e.target.closest("[data-emb]")) { if (stageOf(o)) openDetail(o); else moveTo(o, "toapply"); return; }
+  const b = e.target.closest("[data-st]");
+  if (b) { const cur = statusOf(o), nx = cur === b.dataset.st ? "" : b.dataset.st; saveRec(o, { status: nx, note: card.querySelector("[data-note]").value }).then(renderOpenings); return; }
+  if (e.target.closest("[data-copy]")) {
+    const txt = `${o.title}\nCompany: ${o.company}\nLocation: ${o.location || "-"}\nRemote: ${o.remote}\nKind: ${o.kind}\nPriority: ${o.priority}\nVia: ${o.via}\nLink: ${o.url}`;
+    navigator.clipboard.writeText(txt).then(() => toast("Copied"), () => toast("Copy failed"));
+  }
+});
+$("#lO").addEventListener("change", e => {
+  if (!e.target.matches("[data-note]")) return;
+  const o = O[+e.target.closest(".card").dataset.i];
+  saveRec(o, { note: e.target.value });
+});
+$("#fO").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const [k, v] = a.dataset.act.split(/:(.*)/s);
+  if (k === "prio") F.prio.has(v) ? F.prio.delete(v) : F.prio.add(v);
+  else if (k === "new") F.isNew = !F.isNew;
+  else if (k === "hideLang") F.hideLang = !F.hideLang;
+  else F[k] = F[k] === v ? (k === "st" ? "open" : "") : v;
+  shownO = 100; renderOpenings();
+});
+$("#qO").addEventListener("input", e => { F.q = e.target.value; shownO = 100; renderOpenings(); });
+
+// ---------------------------------------------------------------- openings: Preseleccionados (all starred, in one table)
+let subO = "all";
+function goSub(s) {
+  subO = s;
+  document.querySelectorAll(".subtab").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  $("#subAll").hidden = s !== "all"; $("#subPre").hidden = s !== "presel";
+  s === "presel" ? renderPresel() : renderOpenings();
+}
+document.querySelectorAll(".subtab").forEach(b => b.addEventListener("click", () => goSub(b.dataset.s)));
+const embState = o => !stageOf(o) ? "none" : ["hired", "closed"].includes(stageOf(o)) ? "done" : "active";
+const PRE_FILTERS = [   // key, label, value of an item, options (only those present are shown, with counts)
+  ["prio", "Priority", o => o.priority || "–", null],
+  ["rem", "Remote", remoteGroup, [["eu", "Europe / anywhere"], ["other", "Other remote"], ["hybrid", "Hybrid"], ["none", "Not remote / unknown"]]],
+  ["kind", "Role", o => o.kind || "–", null],
+  ["emb", "Embudo", embState, [["none", "Not in embudo"], ["active", "In progress"], ["done", "Hired / closed"]]],
+  ["listed", "Listing", o => o.gone ? "gone" : "live", [["live", "Still listed"], ["gone", "No longer listed"]]]];
+const SORTS = { prio: o => (o.priority || "Z") + (o.kind === "Combat design" ? 0 : 1), title: o => norm(o.title), company: o => norm(o.company),
+  remote: o => ({ eu: 0, other: 1, hybrid: 2, none: 3 })[remoteGroup(o)], posted: o => o.posted || "", added: o => recOf(o.url).presel || "",
+  stage: o => STAGE_IX[stageOf(o)] ?? -1 };
+function renderPresel() {
+  const all = preList();
+  const keep = (o, skip) => PRE_FILTERS.every(([k, , val]) => k === skip || !FP[k] || val(o) === FP[k]);
+  $("#fP").innerHTML = PRE_FILTERS.map(([k, label, val, opts]) => {
+    const pool = all.filter(o => keep(o, k)), cnt = {}; pool.forEach(o => { const v = val(o); cnt[v] = (cnt[v] || 0) + 1; });
+    const options = (opts || Object.keys(cnt).sort().map(v => [v, v])).filter(([v]) => cnt[v] || FP[k] === v);
+    return options.length > 1 || FP[k] ? `<div class="grp"><span>${label}</span>${options.map(([v, l]) => chip(l, FP[k] === v, cnt[v] || 0, k + ":" + v)).join("")}</div>` : "";
+  }).join("");
+  const sk = SORTS[FP.sort], list = all.filter(o => keep(o)).sort((a, b) => { const x = sk(a), y = sk(b); return (x > y ? 1 : x < y ? -1 : 0) * (FP.asc ? 1 : -1); });
+  $("#cP").textContent = all.length ? `${list.length} of ${all.length} preseleccionados` : "";
+  const th = (k, l) => `<th class="sort${FP.sort === k ? " on" : ""}" data-sort="${k}">${l}${FP.sort === k ? (FP.asc ? " ↑" : " ↓") : ""}</th>`;
+  $("#lP").innerHTML = !all.length ? `<div class="center">Nothing here yet. Mark openings with ☆ in “All openings” to shortlist them.</div>`
+    : `<div class="tscroll"><table><thead><tr><th></th>${th("prio", "P")}${th("title", "Role")}${th("company", "Studio")}${th("remote", "Remote")}<th class="hide-m">Location</th>${th("posted", "Posted")}${th("added", "Added")}${th("stage", "Embudo")}<th class="hide-m">Note</th></tr></thead><tbody>${
+      list.map(o => `<tr data-u="${esc(o.url)}"><td><button class="star on" data-pre title="Remove from Preseleccionados">★</button></td>
+        <td>${o.priority ? `<span class="prio p${esc(o.priority)}" style="width:24px;height:24px;font-size:13px">${esc(o.priority)}</span>` : ""}</td>
+        <td><a href="${safeUrl(o.url)}" target="_blank"><b>${esc(o.title)}</b></a>${o.kind === "Combat design" ? ` <span class="tag combat">Combat</span>` : ""}${o.gone ? ` <span class="gone">no longer listed</span>` : ""}</td>
+        <td>${esc(o.company)}</td><td>${o.remote ? `<span class="tag rem">${esc(o.remote)}</span>` : ""}</td><td class="hide-m small loc">${esc(o.location)}</td>
+        <td class="small dt">${esc(o.posted || "")}</td><td class="small dt">${esc(recOf(o.url).presel || "")}</td><td>${stageButton(o)}</td>
+        <td class="hide-m small">${esc(recOf(o.url).note || "")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+$("#fP").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const [k, v] = a.dataset.act.split(/:(.*)/s); FP[k] = FP[k] === v ? "" : v; renderPresel();
+});
+$("#lP").addEventListener("click", e => {
+  const h = e.target.closest("[data-sort]");
+  if (h) { const k = h.dataset.sort; FP.asc = FP.sort === k ? !FP.asc : !["posted", "added", "stage"].includes(k); FP.sort = k; renderPresel(); return; }
+  const tr = e.target.closest("tr[data-u]"); if (!tr) return;
+  const o = item(tr.dataset.u);
+  if (e.target.closest("[data-pre]")) { togglePre(o).then(renderPresel); return; }
+  if (e.target.closest("[data-emb]")) { if (stageOf(o)) openDetail(o); else moveTo(o, "toapply"); }
+});
+
+// ---------------------------------------------------------------- embudo (board of applications)
+// The step most applications go to next: one click instead of the menu or a drag
+const NEXT = { toapply: "applied", applied: "screen", screen: "test", test: "interview", interview: "offer", offer: "hired" };
+const shortDay = d => /^\d{4}-\d{2}-\d{2}/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+function jobCard(o) {
+  const fu = followDue(o), since = daysSince(lastMove(o)), st = stageOf(o), r = recOf(o.url), title = cleanTitle(o.title), log = logOf(o.url);
+  const step = (STAGE_NAME[st] || "").replace(/^[✓✕] /, ""), nx = NEXT[st];
+  const when = [log.applied && st !== "applied" && st !== "toapply" ? `Applied ${shortDay(log.applied)}` : "",
+    st === "hired" || st === "closed" ? (log[st] ? `${step} ${shortDay(log[st])}` : "")
+      : since == null ? "" : since ? `${since} day${since > 1 ? "s" : ""} in ${step}` : `Moved to ${step} today`].filter(Boolean).join(" · ");
+  return `<div class="jc j${esc(o.priority)}${fu ? " follow" : ""}" draggable="true" data-u="${esc(o.url)}" title="Click for details · drag to another column to move">
+    ${fu ? `<div class="fu" title="No news for ${fu} days: time to follow up">⚠ Follow up · ${fu} days</div>` : ""}
+    <div class="jt"><span${title !== o.title ? ` title="${esc(o.title)}"` : ""}>${esc(title)}</span>${!o.gone && safeUrl(o.url) ? `<a href="${safeUrl(o.url)}" target="_blank" rel="noopener" title="Open the listing" aria-label="Open the listing">↗</a>` : ""}</div>
+    <div class="jco"><b>${esc(o.company)}</b>${o.studio_country ? ` · ${esc(o.studio_country)}` : ""}</div>
+    ${o.gone ? `<div class="gone">No longer listed</div>` : `<div class="facts"><span class="mode m${esc(o.priority)}" title="${esc(MODE_NOTE[o.priority] || "")}">${esc(workMode(o).label)}</span>${combatChip(o)}${langChip(o)}</div>`}
+    ${st === "closed" ? `<div class="small">✕ ${esc(r.reason || "Reason not set")}</div>` : ""}
+    ${when ? `<div class="small">${esc(when)}</div>` : ""}
+    ${r.note ? `<div class="jnote" title="${esc(r.note)}">📝 ${esc(r.note)}</div>` : ""}
+    <div class="jact">${nx ? `<button class="mv nx" data-next="${nx}" title="Move to ${esc(STAGE_NAME[nx])}">→ ${esc(STAGE_NAME[nx].replace(/^✓ /, ""))}</button>` : ""}<button class="mv" data-mv title="Move to another step (instead of dragging)">Move to… ▸</button></div>
+  </div>`;
+}
+function renderEmbudo() {
+  counts();
+  const all = embList(), by = {}; STAGES.forEach(([k]) => by[k] = []);
+  all.forEach(o => by[stageOf(o)].push(o));
+  Object.values(by).forEach(l => l.sort((a, b) => followDue(b) - followDue(a) || (lastMove(b) || "").localeCompare(lastMove(a) || "")));
+  const active = all.filter(o => embState(o) === "active"), due = active.filter(followDue).sort((a, b) => followDue(b) - followDue(a));
+  $("#eHead").innerHTML = `<b class="big">${active.length} in progress</b><span>${by.applied.length + by.screen.length + by.test.length + by.interview.length} applied and waiting</span>
+    <span>${by.interview.length} in interviews</span><span style="color:var(--A)">${by.offer.length} offers · ${by.hired.length} hired</span><span class="small">${by.closed.length} closed</span>
+    <span class="small" style="margin-left:auto">Add openings with “🎯 Add to embudo” on any opening or preseleccionado</span>`;
+  $("#eFollow").innerHTML = due.length ? `<details class="fudet"${due.length <= 4 || FU_OPEN ? " open" : ""}><summary>⚠ <b>Follow up: ${due.length} application${due.length > 1 ? "s" : ""}</b> · no news for a while</summary><div class="fulist">${due.map(o => `<a data-open="${esc(o.url)}" title="${esc(o.title)} · ${esc(o.company)}">${esc(cleanTitle(o.title))} · ${esc(o.company)} <b>${followDue(o)} d</b></a>`).join("")}</div></details>` : "";
+  // the board fills the window: columns with cards share the width, empty ones stay narrow
+  const folded = k => FOLDABLE.includes(k) && FOLD[k];
+  $("#board").style.setProperty("--cols", STAGES.map(([k]) => folded(k) ? "44px" : by[k].length ? "minmax(150px,1fr)" : "minmax(96px,.45fr)").join(" "));
+  $("#board").style.setProperty("--colsm", STAGES.map(([k]) => folded(k) ? "44px" : "minmax(220px,78vw)").join(" "));
+  $("#board").innerHTML = STAGES.map(([k, l]) => { const nf = by[k].filter(followDue).length;
+    if (folded(k)) return `<div class="col ${k} fold" data-col="${k}" data-fold="${k}" title="Show ${esc(l.replace(/^[✓✕] /, ""))} (${by[k].length}) · you can drop a card here"><h4><span>${esc(l)} ▸</span><span>${by[k].length}</span></h4>${by[k].map(jobCard).join("")}</div>`;
+    return `<div class="col ${k}${by[k].length ? "" : " none"}" data-col="${k}"><h4><span>${esc(l)}${nf ? `<span class="nfu" title="${nf} to follow up">⚠${nf}</span>` : ""}${FOLDABLE.includes(k) ? ` <button class="foldb" data-fold="${k}" title="Fold into a strip">◂ fold</button>` : ""}</span><span>${by[k].length}</span></h4>
+    ${by[k].map(jobCard).join("") || `<div class="empty">${k === "toapply" && !all.length ? "Empty. Use “🎯 Add to embudo” on an opening." : "Drop a card here"}</div>`}</div>`; }).join("");
+  renderResults(all);
+}
+function renderResults(all) {
+  // How far applications got: every step reached counts (from the dates log), so a closed one still counts where it got to
+  const reach = k => all.filter(o => { const l = logOf(o.url); return STAGES.some(([s], i) => i >= STAGE_IX[k] && i <= STAGE_IX.hired && l[s]); }).length;
+  const applied = reach("applied");
+  const rows = STAGES.slice(1, 7).map(([k, l]) => { const n = reach(k), pct = applied ? Math.round(100 * n / applied) : 0;
+    return `<div class="fr"><span>${esc(l)}</span><div class="fbar" style="width:${applied ? Math.max(1, pct) : 0}%"></div><span class="small">${n}${k !== "applied" && applied ? ` · ${pct}% of applied` : ""}</span></div>`; }).join("");
+  const rc = {}; all.filter(o => stageOf(o) === "closed").forEach(o => { const r = recOf(o.url).reason || "(not set)"; rc[r] = (rc[r] || 0) + 1; });
+  const reasons = Object.entries(rc).sort((a, b) => b[1] - a[1]).map(([r, n]) => `<tr><td>${esc(r)}</td><td>${n}</td></tr>`).join("");
+  const waits = all.map(o => { const l = logOf(o.url), a = l.applied, nx = ["screen", "test", "interview", "offer", "hired"].map(s => l[s]).filter(Boolean).sort()[0];
+    return a && nx ? (new Date(nx) - new Date(a)) / 864e5 : null; }).filter(x => x != null && x >= 0).sort((a, b) => a - b);
+  const med = waits.length ? waits[waits.length >> 1] : null;
+  $("#eRes").innerHTML = !applied ? `<div class="small">Results appear once you mark applications as Applied.</div>` :
+    `<div class="funnel">${rows}</div>${med != null ? `<p class="small">Typical wait from applying to a first answer: <b>${Math.round(med)} days</b> (median of ${waits.length}).</p>` : ""}
+     ${reasons ? `<h2>Why applications closed</h2><table style="max-width:520px"><thead><tr><th>Reason</th><th>Applications</th></tr></thead><tbody>${reasons}</tbody></table>` : ""}`;
+}
+let dragU = null, FU_OPEN = false;
+const FOLD_KEY = "studiojobs.fold.v1", FOLDABLE = ["hired", "closed"];
+let FOLD = (() => { try { return Object.assign({ hired: true, closed: true }, JSON.parse(localStorage.getItem(FOLD_KEY) || "{}")); } catch (e) { return { hired: true, closed: true }; } })();
+function toggleFold(k) { FOLD[k] = !FOLD[k]; try { localStorage.setItem(FOLD_KEY, JSON.stringify(FOLD)); } catch (e) {} renderEmbudo(); }
+$("#eFollow").addEventListener("toggle", e => { FU_OPEN = e.target.open; }, true);
+$("#board").addEventListener("click", e => {
+  const f = e.target.closest("[data-fold]"); if (f && !e.target.closest(".jc")) { toggleFold(f.dataset.fold); return; }
+  const c = e.target.closest(".jc"); if (!c) return;
+  if (e.target.closest("a")) return;   // the listing link opens in a new tab
+  const o = item(c.dataset.u), nx = e.target.closest("[data-next]");
+  if (nx) moveTo(o, nx.dataset.next); else if (e.target.closest("[data-mv]")) moveMenu(o); else openDetail(o);
+});
+$("#eFollow").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) openDetail(item(a.dataset.open)); });
+$("#board").addEventListener("dragstart", e => { const c = e.target.closest(".jc"); if (!c) return; dragU = c.dataset.u; c.classList.add("drag"); e.dataTransfer.setData("text/plain", dragU); });
+$("#board").addEventListener("dragend", e => { const c = e.target.closest(".jc"); if (c) c.classList.remove("drag"); });
+$("#board").addEventListener("dragover", e => { const col = e.target.closest(".col"); if (!col) return; e.preventDefault();
+  document.querySelectorAll(".col.over").forEach(x => x !== col && x.classList.remove("over")); col.classList.add("over"); });
+$("#board").addEventListener("dragleave", e => { const col = e.target.closest(".col"); if (col && !col.contains(e.relatedTarget)) col.classList.remove("over"); });
+$("#board").addEventListener("drop", e => { const col = e.target.closest(".col"); if (!col) return; e.preventDefault(); col.classList.remove("over");
+  const u = e.dataTransfer.getData("text/plain") || dragU; if (!u) return; const o = item(u);
+  if (stageOf(o) !== col.dataset.col) moveTo(o, col.dataset.col); });
+
+// ---------------------------------------------------------------- studios
+function renderStudios() {
+  const c = f => S.filter(f).length;
+  $("#fS").innerHTML =
+    `<div class="grp"><span>Combat fit</span>${["High", "Medium", "Low"].map(f => chip(f, FS.fit.has(f), c(s => s.combat_fit === f), "fit:" + f)).join("")}</div>` +
+    `<div class="grp"><span>Job platform</span>${chip("Found", FS.plat === "yes", c(s => s.ats), "plat:yes")}${chip("Careers page only", FS.plat === "page", c(s => !s.ats && (s.careers_url || s.careers_hint)), "plat:page")}${chip("Nothing found", FS.plat === "no", c(s => !s.ats && !s.careers_url && !s.careers_hint), "plat:no")}${chip("Has openings", FS.plat === "open", c(s => s.n_open > 0), "plat:open")}</div>`;
+  const q = norm(FS.q);
+  const list = S.filter(s => (!FS.fit.size || FS.fit.has(s.combat_fit)) &&
+    (!FS.plat || (FS.plat === "yes" ? s.ats : FS.plat === "page" ? !s.ats && (s.careers_url || s.careers_hint) : FS.plat === "open" ? s.n_open > 0 : !s.ats && !s.careers_url && !s.careers_hint)) &&
+    (!q || norm([s.studio, s.country, s.ats, s.sources, s.top_genres, s.notes].join(" ")).includes(q)));
+  $("#cS").textContent = `${list.length} of ${S.length} studios`;
+  const rows = list.slice(0, FS.shown).map(s => {
+    const careers = s.careers_url || s.careers_hint;
+    return `<tr><td><b>${esc(s.studio)}</b>${s.notes ? `<div class="small">${esc(s.notes)}</div>` : ""}</td><td>${esc(s.combat_fit)}</td>
+     <td class="hide-m">${esc(s.country)}</td><td>${s.ats ? `${esc(s.ats)} <span class="small">${esc(s.confidence)}</span>` : "<span class='small'>-</span>"}</td>
+     <td>${s.n_open ? `<a href="#" data-co="${esc(s.studio)}">${s.n_open} open</a>` : ""}</td>
+     <td class="links">${safeUrl(careers) ? `<a href="${safeUrl(careers)}" target="_blank">careers ↗</a>` : ""}${safeUrl(s.website) ? ` <a href="${safeUrl(s.website)}" target="_blank">${esc(host(s.website))} ↗</a>` : ""}</td>
+     <td class="hide-m small">${esc(s.top_genres)}</td></tr>`;
+  }).join("");
+  $("#lS").innerHTML = `<div class="tscroll"><table><thead><tr><th>Studio</th><th>Fit</th><th class="hide-m">Country</th><th>Platform</th><th>Openings</th><th>Links</th><th class="hide-m">Genres</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    (list.length > FS.shown ? `<button class="more" data-more>Show more (${list.length - FS.shown})</button>` : "");
+}
+$("#fS").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const [k, v] = a.dataset.act.split(/:(.*)/s);
+  if (k === "fit") FS.fit.has(v) ? FS.fit.delete(v) : FS.fit.add(v); else FS.plat = FS.plat === v ? "" : v;
+  FS.shown = 150; renderStudios();
+});
+$("#lS").addEventListener("click", e => {
+  if (e.target.closest("[data-more]")) { FS.shown += 150; renderStudios(); return; }
+  const a = e.target.closest("[data-co]"); if (!a) return;
+  e.preventDefault(); F.q = a.dataset.co; $("#qO").value = F.q; F.st = "all"; subO = "all"; go("openings");
+});
+$("#qS").addEventListener("input", e => { FS.q = e.target.value; FS.shown = 150; renderStudios(); });
+
+// ---------------------------------------------------------------- recruiters
+function renderRecruiters() {
+  $("#lR").innerHTML = R.map(r => {
+    const n = O.filter(o => o.via === r.recruiter).length;
+    return `<div class="card"><div class="prio ${r.skip ? "pD" : "pB"}">${n}</div>
+     <div><div class="t">${esc(r.recruiter)}</div><div class="small">${esc(r.base)}${r.focus ? " · " + esc(r.focus) : ""}</div></div>
+     <div class="acts small">${r.skip ? "not checked" : esc(r.ats || "page scan")}</div>
+     <div class="meta">${r.remote ? `<span>Remote roles: ${esc(r.remote)}</span>` : ""}${r.seen ? `<span>Seen before: ${esc(r.seen)}</span>` : ""}</div>
+     <div class="links">${safeUrl(r.jobs_url) ? `<a href="${safeUrl(r.jobs_url)}" target="_blank">jobs page ↗</a>` : ""}${n ? `<a href="#" data-via="${esc(r.recruiter)}">${n} openings found ›</a>` : ""}<span class="small">${esc(r.notes)}</span></div></div>`;
+  }).join("") || `<div class="center">No recruiters yet.</div>`;
+}
+$("#lR").addEventListener("click", e => {
+  const a = e.target.closest("[data-via]"); if (!a) return;
+  e.preventDefault(); F.q = a.dataset.via; $("#qO").value = F.q; F.via = "rec"; F.st = "all"; subO = "all"; go("openings");
+});
+
+// ---------------------------------------------------------------- summary
+function renderSummary() {
+  const k = (n, l) => `<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`;
+  const by = p => O.filter(o => o.priority === p).length;
+  const fits = ["High", "Medium", "Low"].map(f => { const all = S.filter(s => s.combat_fit === f), w = all.filter(s => s.ats).length; return `<tr><td>${f}</td><td>${all.length}</td><td>${w}</td><td>${all.length ? Math.round(100 * w / all.length) : 0}%</td></tr>`; }).join("");
+  const runs = objs(D.Runs).slice().reverse().map(r => `<tr><td>${esc(String(r.when).slice(0, 16).replace("T", " "))}</td><td>${esc(r.openings)}</td><td class="small">${esc(r.summary)}</td></tr>`).join("");
+  const io = MODE === "local" ? `<h2>Your marks on this computer</h2><p class="small">Stars, embudo steps and notes are saved in this browser. To carry them to another computer (until the Google Sheet is set up), export here and import there: the newer change of each opening wins.</p>
+   <div class="btns"><button class="btn" id="exp">⬇ Export marks</button><label class="btn">⬆ Import marks<input type="file" id="imp" accept=".json,application/json" hidden></label></div>` : "";
+  $("#lSum").innerHTML = io + `<div class="kpis">${k(O.length, "design openings")}${k(O.filter(o => o.new).length, "new in the last run")}${k(by("A"), "A · remote Europe / anywhere")}${k(by("B"), "B · other remote / hybrid")}${k(by("C"), "C · remote not stated")}${k(by("D"), "D · on-site only")}${k(O.filter(o => o.kind === "Combat design").length, "combat roles")}${k(Object.values(ST).filter(r => r.stage && r.stage !== "toapply").length, "applications (embudo)")}${k(Object.values(ST).filter(r => r.presel).length, "preseleccionados")}</div>
+   <h2>Studios with a job platform found</h2><table><thead><tr><th>Fit</th><th>Studios</th><th>Platform found</th><th>Coverage</th></tr></thead><tbody>${fits}</tbody></table>
+   ${runs ? `<h2>Last syncs</h2><table><thead><tr><th>When</th><th>Openings</th><th>Summary</th></tr></thead><tbody>${runs}</tbody></table>` : ""}`;
+}
+
+// Marks from an exported file: the newer change of each opening wins. Returns how many were taken.
+function importMarks(text) {
+  const d = JSON.parse(text), m = d && d.kind === "studio-jobs-marks" && d.marks;
+  if (!m || typeof m !== "object" || Array.isArray(m)) throw new Error("not a marks file");
+  let n = 0;
+  Object.entries(m).forEach(([u, r]) => {
+    if (!/^https?:\/\//.test(u) || !r || typeof r !== "object" || Array.isArray(r)) return;
+    if (!ST[u] || String(r.updated || "") > String(ST[u].updated || "")) { ST[u] = r; n++; }
+  });
+  const all = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); Object.assign(all, ST); localStorage.setItem(LS_KEY, JSON.stringify(all));
+  counts();
+  return n;
+}
+function exportMarks() { return JSON.stringify({ kind: "studio-jobs-marks", exported: new Date().toISOString(), marks: ST }, null, 1); }
+$("#lSum").addEventListener("click", e => {
+  if (!e.target.closest("#exp")) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([exportMarks()], { type: "application/json" }));
+  a.download = `studio-jobs-marks-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$("#lSum").addEventListener("change", e => {
+  if (e.target.id !== "imp" || !e.target.files[0]) return;
+  e.target.files[0].text().then(t => { const n = importMarks(t); renderSummary(); toast(`${n} marks imported`); })
+    .catch(er => toast("Import failed: " + er.message));
+  e.target.value = "";
+});
+
+// ---------------------------------------------------------------- tabs + boot
+function go(p) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+  PAGE = p;
+  document.body.classList.toggle("wide", p === "embudo");
+  ({ openings: () => goSub(subO), embudo: renderEmbudo, studios: renderStudios, recruiters: renderRecruiters, summary: renderSummary })[p]();
+  document.querySelector("main").scrollTo(0, 0);
+}
+let PAGE = "openings";
+// Feel like an app on a phone: a vertical drag that nothing inside can scroll any further is swallowed,
+// so the page never bounces and pull-to-refresh never fires (iOS ignores overscroll-behavior inside Google's frame).
+(() => {
+  let x0 = 0, y0 = 0;
+  document.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (e.touches.length > 1) return;   // pinch zoom stays
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) > Math.abs(dy)) return;   // sideways: tab bar, embudo columns
+    for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1 &&
+          ((dy > 0 && el.scrollTop > 0) || (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1))) return;
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+})();
+function rerender() { PAGE === "embudo" ? renderEmbudo() : PAGE === "openings" ? goSub(subO) : null; }
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => go(b.dataset.p)));
+document.addEventListener("keydown", e => {   // Esc closes a dialog, Enter accepts it
+  const m = document.querySelector(".modal:last-of-type"); if (!m) return;
+  if (e.key === "Escape") { e.preventDefault(); m.remove(); }
+  else if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") { const ok = m.querySelector("[data-ok]"); if (ok) { e.preventDefault(); ok.click(); } }
+});
+document.addEventListener("keydown", e => { if (document.querySelector(".modal")) return; if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); subO = "all"; go("openings"); $("#qO").focus(); } });
+
+// Use a data set: the openings, studios and recruiters, plus the marks (saves still on their way stay as they are).
+let SHOWN = false;
+function show(d, marks, badge) {
+  D = d || {};
+  O = objs(D.Openings);
+  OBY = Object.fromEntries(O.map(o => [o.url, o]));
+  R = objs(D.Recruiters);
+  ST = {};
+  if (marks) Object.assign(ST, marks); else objs(D.Status).forEach(s => { ST[s.url] = s; });
+  if (MODE === "local") Object.assign(ST, JSON.parse(localStorage.getItem(LS_KEY) || "{}"));
+  Object.assign(ST, PENDING);
+  Object.values(ST).forEach(r => {   // older marks: ⭐ Interested is now Preseleccionados, ✓ Applied is the embudo step
+    const day = String(r.updated || "").slice(0, 10) || today();
+    if (r.status === "interested") { r.presel = r.presel || day; r.status = ""; }
+    if (r.status === "applied") { if (!r.stage) { r.stage = "applied"; r.stage_log = JSON.stringify({ applied: day }); r.presel = r.presel || day; } r.status = ""; }
+  });
+  counts();
+  const nOpen = {}; O.forEach(o => { nOpen[o.company] = (nOpen[o.company] || 0) + 1; });
+  S = objs(D.Studios).map(s => Object.assign(s, { n_open: nOpen[s.studio] || 0 }));
+  $("#mode").textContent = badge;
+  if (D.sheetUrl) { const a = $("#sheetLink"); a.href = D.sheetUrl; a.hidden = false; }
+  if (!SHOWN) { SHOWN = true; renderOpenings(); }
+  else ({ openings: () => goSub(subO), embudo: renderEmbudo, studios: renderStudios, recruiters: renderRecruiters, summary: renderSummary })[PAGE]();
+}
+const marksOf = t => { const m = {}; objs(t).forEach(s => { m[s.url] = s; }); return m; };
+async function start() {
+  if (MODE === "local") return show(EMBEDDED, null, "local copy" + (EMBEDDED && EMBEDDED.builtAt ? " · " + EMBEDDED.builtAt : ""));
+  let cache = readCache();
+  if (cache && cache.packed) {
+    try { show(await unpack(cache.packed), cache.marks, "saved copy · updating…"); }
+    catch (e) { cache = null; }
+  }
+  try {
+    const d = await api.load(cache && cache.packed ? cache.stamp : "");
+    const packed = d.packed || cache.packed, marks = marksOf(d.Status);
+    writeCache({ stamp: d.stamp, packed, marks });
+    show(d.packed || !SHOWN ? await unpack(packed) : D, marks, MODE === "app" ? "app" : "server");
+  } catch (e) {
+    if (SHOWN) { $("#mode").textContent = "saved copy · offline"; toast("Could not reach the server: showing the saved copy"); }
+    else $("#lO").innerHTML = `<div class="center">Could not load the data: ${esc(e && e.message || e)}</div>`;
+  }
+}
+start();
+</script>
+</body></html>
